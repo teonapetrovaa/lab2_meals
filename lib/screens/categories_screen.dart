@@ -6,9 +6,19 @@ import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
 import 'meals_by_category_screen.dart';
 import 'meal_detail_screen.dart';
+import 'favorites_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
-  const CategoriesScreen({super.key});
+  final void Function(Meal meal) onToggleFavorite;
+  final bool Function(Meal meal) isFavorite;
+  final List<Meal> favoriteMeals;
+
+  const CategoriesScreen({
+    super.key,
+    required this.onToggleFavorite,
+    required this.isFavorite,
+    required this.favoriteMeals,
+  });
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -47,8 +57,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void _searchCategories(String query) {
     setState(() {
       _filtered = _categories
-          .where((c) =>
-          c.name.toLowerCase().contains(query.toLowerCase().trim()))
+          .where(
+            (c) =>
+            c.name.toLowerCase().contains(query.toLowerCase().trim()),
+      )
           .toList();
     });
   }
@@ -71,6 +83,19 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     }
   }
 
+  void _openFavorites() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FavoritesScreen(
+          favoriteMeals: widget.favoriteMeals,
+          onToggleFavorite: widget.onToggleFavorite,
+          isFavorite: widget.isFavorite,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,6 +107,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             icon: const Icon(Icons.shuffle),
             tooltip: 'Random recipe of the day',
           ),
+          IconButton(
+            onPressed: _openFavorites,
+            icon: const Icon(Icons.favorite),
+            tooltip: 'Favorite meals',
+          ),
         ],
       ),
       body: _loading
@@ -89,8 +119,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           : Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 12, vertical: 8),
+            padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: TextField(
               decoration: const InputDecoration(
                 hintText: 'Search categories...',
@@ -113,6 +143,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       MaterialPageRoute(
                         builder: (_) => MealsByCategoryScreen(
                           categoryName: category.name,
+                          onToggleFavorite: widget.onToggleFavorite,
+                          isFavorite: widget.isFavorite,
                         ),
                       ),
                     );

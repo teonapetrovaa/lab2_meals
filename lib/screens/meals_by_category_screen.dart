@@ -8,9 +8,14 @@ import 'meal_detail_screen.dart';
 class MealsByCategoryScreen extends StatefulWidget {
   final String categoryName;
 
+  final void Function(Meal meal) onToggleFavorite;
+  final bool Function(Meal meal) isFavorite;
+
   const MealsByCategoryScreen({
     super.key,
     required this.categoryName,
+    required this.onToggleFavorite,
+    required this.isFavorite,
   });
 
   @override
@@ -84,8 +89,8 @@ class _MealsByCategoryScreenState extends State<MealsByCategoryScreen> {
           : Column(
         children: [
           Padding(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+                horizontal: 12, vertical: 8),
             child: TextField(
               decoration: const InputDecoration(
                 hintText: 'Search meals...',
@@ -110,6 +115,9 @@ class _MealsByCategoryScreenState extends State<MealsByCategoryScreen> {
                 final meal = _filtered[index];
                 return MealGridItem(
                   meal: meal,
+                  isFavorite: widget.isFavorite(meal),
+                  onToggleFavorite: () =>
+                      widget.onToggleFavorite(meal),
                   onTap: () {
                     Navigator.push(
                       context,
